@@ -1,96 +1,45 @@
-// =====================================================
-// CLASSE FILA
-// =====================================================
-
-class Fila {
-
+public class Fila {
     private No inicio;
     private No fim;
     private int tamanho;
 
-    public Fila() {
-
-        inicio = null;
-        fim = null;
-        tamanho = 0;
-    }
-
-    // Adiciona um cliente ao final da fila
     public void enfileirar(Cliente cliente) {
-
+        if (cliente == null) throw new IllegalArgumentException("Cliente não pode ser nulo.");
         No novoNo = new No(cliente);
-
-        if (inicio == null) {
-
+        if (estaVazia()) {
             inicio = novoNo;
             fim = novoNo;
-
         } else {
-
             fim.proximo = novoNo;
             fim = novoNo;
         }
-
         tamanho++;
     }
 
-    // Remove o primeiro cliente da fila
     public Cliente desenfileirar() {
-
-        if (estaVazia()) {
-            return null;
-        }
-
+        if (estaVazia()) return null;
         Cliente cliente = inicio.cliente;
-
         inicio = inicio.proximo;
-
         tamanho--;
-
-        if (inicio == null) {
-            fim = null;
-        }
-
+        if (inicio == null) fim = null;
         return cliente;
     }
 
-    // Consulta o primeiro cliente sem removê-lo
     public Cliente primeiro() {
-
-        if (estaVazia()) {
-            return null;
-        }
-
-        return inicio.cliente;
+        return estaVazia() ? null : inicio.cliente;
     }
 
-    // Verifica se a fila está vazia
-    public boolean estaVazia() {
+    public boolean estaVazia() { return inicio == null; }
+    public int tamanho() { return tamanho; }
 
-        return inicio == null;
-    }
-
-    // Retorna a quantidade de clientes
-    public int tamanho() {
-
-        return tamanho;
-    }
-
-    // Exibe todos os clientes da fila
     public void mostrarFila() {
-
         if (estaVazia()) {
-
             System.out.println("Fila vazia.");
             return;
         }
-
         No atual = inicio;
-
         while (atual != null) {
-
             System.out.println(atual.cliente);
-
             atual = atual.proximo;
         }
     }

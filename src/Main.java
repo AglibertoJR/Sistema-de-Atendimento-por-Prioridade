@@ -1,128 +1,88 @@
+import java.util.Scanner;
+
 public class Main {
-
     public static void main(String[] args) {
+        Scanner entrada = new Scanner(System.in);
+        FilaPrioridade sistema = new FilaPrioridade();
 
-        System.out.println("======================================");
-        System.out.println(" SISTEMA DE ATENDIMENTO POR PRIORIDADE");
-        System.out.println("======================================");
+        int opcao;
+        do {
+            exibirMenu();
+            opcao = lerInteiro(entrada, "Escolha uma opção: ");
 
-        // Criando as filas
-        Fila filaAlta = new Fila();
-        Fila filaMedia = new Fila();
-        Fila filaNormal = new Fila();
+            switch (opcao) {
+                case 1 -> cadastrar(entrada, sistema);
+                case 2 -> consultar(entrada, sistema);
+                case 3 -> atender(sistema);
+                case 4 -> sistema.mostrarFilas();
+                case 5 -> mostrarResumo(sistema);
+                case 0 -> System.out.println("Sistema encerrado.");
+                default -> System.out.println("Opção inválida.");
+            }
+        } while (opcao != 0);
 
-        // Criando clientes
-        Cliente joao = new Cliente("João", 1, 3);
-        Cliente maria = new Cliente("Maria", 2, 1);
-        Cliente pedro = new Cliente("Pedro", 3, 2);
-        Cliente ana = new Cliente("Ana", 4, 1);
-        Cliente carlos = new Cliente("Carlos", 5, 3);
-
-        // ==============================
-        // CADASTRO DOS CLIENTES
-        // ==============================
-
-        filaNormal.enfileirar(joao);
-        filaAlta.enfileirar(maria);
-        filaMedia.enfileirar(pedro);
-        filaAlta.enfileirar(ana);
-        filaNormal.enfileirar(carlos);
-
-        // ==============================
-        // TESTE DAS FILAS
-        // ==============================
-
-        System.out.println("\n===== FILA DE PRIORIDADE ALTA =====");
-        filaAlta.mostrarFila();
-
-        System.out.println("\n===== FILA DE PRIORIDADE MÉDIA =====");
-        filaMedia.mostrarFila();
-
-        System.out.println("\n===== FILA NORMAL =====");
-        filaNormal.mostrarFila();
-
-        // ==============================
-        // TESTE DE TAMANHO
-        // ==============================
-
-        System.out.println("\n===== TESTE DE TAMANHO =====");
-
-        System.out.println("Fila Alta: " + filaAlta.tamanho());
-        System.out.println("Fila Média: " + filaMedia.tamanho());
-        System.out.println("Fila Normal: " + filaNormal.tamanho());
-
-        // ==============================
-        // TESTE DO PRIMEIRO CLIENTE
-        // ==============================
-
-        System.out.println("\n===== TESTE PRIMEIRO CLIENTE =====");
-
-        System.out.println("Próximo da fila Alta:");
-        System.out.println(filaAlta.primeiro());
-
-        // ==============================
-        // TESTE DE ATENDIMENTO
-        // ==============================
-
-        System.out.println("\n===== ORDEM DE ATENDIMENTO =====");
-
-        atender(filaAlta, filaMedia, filaNormal);
-        atender(filaAlta, filaMedia, filaNormal);
-        atender(filaAlta, filaMedia, filaNormal);
-        atender(filaAlta, filaMedia, filaNormal);
-        atender(filaAlta, filaMedia, filaNormal);
-
-        // ==============================
-        // TESTE FILA VAZIA
-        // ==============================
-
-        System.out.println("\n===== TESTE FILA VAZIA =====");
-
-        System.out.println("Fila Alta vazia? " + filaAlta.estaVazia());
-        System.out.println("Fila Média vazia? " + filaMedia.estaVazia());
-        System.out.println("Fila Normal vazia? " + filaNormal.estaVazia());
-
-        System.out.println("\nTodos os clientes foram atendidos.");
+        entrada.close();
     }
 
-    // ==========================================
-    // MÉTODO PARA ATENDER O PRÓXIMO CLIENTE
-    // ==========================================
+    private static void exibirMenu() {
+        System.out.println("\n========================================");
+        System.out.println(" SISTEMA DE ATENDIMENTO POR PRIORIDADE");
+        System.out.println("========================================");
+        System.out.println("1 - Cadastrar cliente");
+        System.out.println("2 - Consultar cliente pela senha");
+        System.out.println("3 - Atender próximo cliente");
+        System.out.println("4 - Exibir filas");
+        System.out.println("5 - Exibir resumo");
+        System.out.println("0 - Sair");
+    }
 
-    public static void atender(
-            Fila filaAlta,
-            Fila filaMedia,
-            Fila filaNormal) {
+    private static void cadastrar(Scanner entrada, FilaPrioridade sistema) {
+        System.out.print("Nome do cliente: ");
+        String nome = entrada.nextLine();
+        int senha = lerInteiro(entrada, "Número da senha: ");
+        System.out.println("Prioridade: 1 - Alta | 2 - Média | 3 - Normal");
+        int prioridade = lerInteiro(entrada, "Escolha a prioridade: ");
 
-        Cliente cliente;
-
-        if (!filaAlta.estaVazia()) {
-
-            cliente = filaAlta.desenfileirar();
-
-        } else if (!filaMedia.estaVazia()) {
-
-            cliente = filaMedia.desenfileirar();
-
-        } else if (!filaNormal.estaVazia()) {
-
-            cliente = filaNormal.desenfileirar();
-
-        } else {
-
-            System.out.println("Não existem clientes aguardando.");
-            return;
+        try {
+            Cliente cliente = new Cliente(nome, senha, prioridade);
+            if (sistema.cadastrarCliente(cliente)) {
+                System.out.println("Cliente cadastrado: " + cliente);
+            } else {
+                System.out.println("Já existe um cliente aguardando com essa senha.");
+            }
+        } catch (IllegalArgumentException erro) {
+            System.out.println("Não foi possível cadastrar: " + erro.getMessage());
         }
+    }
 
-        System.out.println("Atendendo: " + cliente);
+    private static void consultar(Scanner entrada, FilaPrioridade sistema) {
+        int senha = lerInteiro(entrada, "Informe a senha para consulta: ");
+        Cliente cliente = sistema.buscarCliente(senha);
+        System.out.println(cliente == null ? "Cliente não encontrado." : "Cliente localizado: " + cliente);
+    }
+
+    private static void atender(FilaPrioridade sistema) {
+        Cliente cliente = sistema.atenderProximo();
+        if (cliente == null) System.out.println("Não existem clientes aguardando.");
+        else System.out.println("Cliente chamado para atendimento: " + cliente);
+    }
+
+    private static void mostrarResumo(FilaPrioridade sistema) {
+        System.out.println("\nClientes aguardando: " + sistema.totalAguardando());
+        System.out.println("Fila alta: " + sistema.tamanhoFilaAlta());
+        System.out.println("Fila média: " + sistema.tamanhoFilaMedia());
+        System.out.println("Fila normal: " + sistema.tamanhoFilaNormal());
+    }
+
+    private static int lerInteiro(Scanner entrada, String mensagem) {
+        while (true) {
+            System.out.print(mensagem);
+            String valor = entrada.nextLine();
+            try {
+                return Integer.parseInt(valor.trim());
+            } catch (NumberFormatException erro) {
+                System.out.println("Digite um número inteiro válido.");
+            }
+        }
     }
 }
-
-
-
-
-
-
-
-
-
